@@ -16,7 +16,7 @@
   --backdrop: rgba(15, 23, 42, 0.55);
 }
 
-[data-theme='dark'] {
+[data-theme="dark"] {
   --bg: #0b1120;
   --surface: #151e31;
   --surface-muted: #1e293b;
@@ -46,9 +46,15 @@ body {
   padding: 0;
   background-color: var(--bg);
   color: var(--text);
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-family:
+    "Inter",
+    system-ui,
+    -apple-system,
+    sans-serif;
   -webkit-font-smoothing: antialiased;
-  transition: background-color 0.2s ease, color 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
 }
 
 button,
@@ -93,14 +99,19 @@ input {
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: linear-gradient(180deg, #ef4444 0 46%, #1e293b 46% 54%, #ffffff 54% 100%);
+  background: linear-gradient(
+    180deg,
+    #ef4444 0 46%,
+    #1e293b 46% 54%,
+    #ffffff 54% 100%
+  );
   border: 2.5px solid #1e293b;
   position: relative;
   flex-shrink: 0;
 }
 
 .pokeball-logo::after {
-  content: '';
+  content: "";
   position: absolute;
   top: 50%;
   left: 50%;
@@ -136,7 +147,9 @@ input {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: transform 0.15s ease, background-color 0.15s ease;
+  transition:
+    transform 0.15s ease,
+    background-color 0.15s ease;
 }
 
 .theme-toggle-btn:hover {
@@ -202,7 +215,9 @@ input {
   color: var(--text);
   font-size: 0.92rem;
   outline: none;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 .search-input:focus {
@@ -255,7 +270,10 @@ input {
   font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
-  transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+  transition:
+    transform 0.12s ease,
+    background-color 0.15s ease,
+    border-color 0.15s ease;
 }
 
 .type-chip:hover {
@@ -322,7 +340,10 @@ input {
   box-shadow: var(--shadow-sm);
   position: relative;
   overflow: hidden;
-  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+  transition:
+    transform 0.16s ease,
+    box-shadow 0.16s ease,
+    border-color 0.16s ease;
 }
 
 @media (min-width: 640px) {
@@ -334,7 +355,7 @@ input {
 }
 
 .pokemon-card::before {
-  content: '';
+  content: "";
   position: absolute;
   inset: 0 0 auto 0;
   height: 54%;
@@ -359,7 +380,7 @@ input {
 }
 
 .pokemon-card__number {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: "JetBrains Mono", monospace;
   font-size: 0.68rem;
   font-weight: 700;
   color: var(--text-muted);
@@ -383,7 +404,10 @@ input {
   justify-content: center;
   cursor: pointer;
   padding: 0;
-  transition: transform 0.14s ease, color 0.14s ease, background-color 0.14s ease;
+  transition:
+    transform 0.14s ease,
+    color 0.14s ease,
+    background-color 0.14s ease;
 }
 
 .fav-icon-btn:hover {
@@ -603,7 +627,10 @@ input {
   font-size: 0.86rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.15s ease, transform 0.12s ease, opacity 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    transform 0.12s ease,
+    opacity 0.15s ease;
 }
 
 .btn:disabled {
@@ -691,7 +718,9 @@ input {
   font-size: 0.72rem;
   font-weight: 600;
   cursor: pointer;
-  transition: color 0.15s ease, background-color 0.15s ease;
+  transition:
+    color 0.15s ease,
+    background-color 0.15s ease;
 }
 
 .bottom-nav__item.is-active {
@@ -802,7 +831,7 @@ input {
 }
 
 .detail-hero__number {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: "JetBrains Mono", monospace;
   font-size: 0.95rem;
   font-weight: 700;
   opacity: 0.9;
@@ -929,7 +958,7 @@ input {
 }
 
 .lang-pill {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: "JetBrains Mono", monospace;
   font-size: 0.68rem;
   font-weight: 700;
   padding: 2px 7px;
@@ -1047,7 +1076,7 @@ input {
 }
 
 .stat-row__value {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: "JetBrains Mono", monospace;
   font-size: 0.86rem;
   font-weight: 700;
   text-align: right;
@@ -1124,7 +1153,9 @@ input {
   align-items: center;
   gap: 4px;
   cursor: pointer;
-  transition: border-color 0.15s ease, transform 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    transform 0.15s ease;
 }
 
 .evo-card:hover {
@@ -1144,7 +1175,7 @@ input {
 }
 
 .evo-card__num {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: "JetBrains Mono", monospace;
   font-size: 0.68rem;
   color: var(--text-muted);
 }
@@ -1350,7 +1381,9 @@ input {
   justify-content: center;
   gap: 8px;
   cursor: pointer;
-  transition: border-color 0.15s ease, background-color 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
 }
 
 .theme-option.is-active {
@@ -1390,7 +1423,7 @@ input {
 }
 
 .switch__slider::before {
-  content: '';
+  content: "";
   position: absolute;
   left: 3px;
   top: 3px;
@@ -1454,4 +1487,8 @@ input {
 
 .spin {
   animation: spin 0.9s linear infinite;
+}
+
+[hidden] {
+  display: none !important;
 }
