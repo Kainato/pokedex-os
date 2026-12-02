@@ -12,6 +12,7 @@ import { useDebounce } from "./hooks/useDebounce";
 import { useFavorites } from "./hooks/useFavorites";
 import { usePokemonList } from "./hooks/usePokemonList";
 import { useTheme } from "./hooks/useTheme";
+import { fetchPokemonDetail } from "./services/pokeapi";
 import {
     clearAllLocalData,
     clearPrivacyConsent,
@@ -20,9 +21,10 @@ import {
     loadPrivacyConsent,
     savePrivacyConsent,
 } from "./services/privacy";
-import type { PokemonTypeName } from "./types/pokemon";
+import type { PokemonDetail, PokemonTypeName } from "./types/pokemon";
 import type { ConsentChoice } from "./types/privacy";
 import type { BottomTab } from "./types/settings";
+import { runViewTransition } from "./utils/viewTransition";
 
 export function App() {
   const [legalDocument, setLegalDocument] = useState<LegalDocument | null>(
@@ -39,6 +41,8 @@ export function App() {
   const [selectedPokemonId, setSelectedPokemonId] = useState<number | null>(
     null,
   );
+  const [selectedPokemonDetail, setSelectedPokemonDetail] =
+    useState<PokemonDetail | null>(null);
 
   const debouncedQuery = useDebounce(searchQuery, 220);
   const {
@@ -68,6 +72,33 @@ export function App() {
   const handleClearFilters = () => {
     setSearchQuery("");
     setSelectedType(null);
+  };
+
+  const handleChangeTab = (tab: BottomTab) => {
+    if (tab === activeTab) return;
+    runViewTransition(() => setActiveTab(tab));
+  };
+
+  const handleSelectPokemon = async (id: number) => {
+    try {
+      const detail = await fetchPokemonDetail(id);
+      runViewTransition(() => {
+        setSelectedPokemonDetail(detail);
+        setSelectedPokemonId(id);
+      });
+    } catch {
+      runViewTransition(() => {
+        setSelectedPokemonDetail(null);
+        setSelectedPokemonId(id);
+      });
+    }
+  };
+
+  const handleClosePokemon = () => {
+    runViewTransition(() => {
+      setSelectedPokemonId(null);
+      setSelectedPokemonDetail(null);
+    });
   };
 
   const handleConsent = (cookieChoice: ConsentChoice) => {
@@ -149,8 +180,9 @@ export function App() {
               error={error}
               showShiny={settings.showShinyByDefault}
               isFavorite={isFavorite}
+              selectedPokemonId={selectedPokemonId}
               onToggleFavorite={toggleFavorite}
-              onSelectPokemon={setSelectedPokemonId}
+              onSelectPokemon={handleSelectPokemon}
               onLoadMore={loadMore}
               onRetry={retry}
               onClearFilters={
@@ -165,9 +197,10 @@ export function App() {
             favorites={favorites}
             showShiny={settings.showShinyByDefault}
             isFavorite={isFavorite}
+            selectedPokemonId={selectedPokemonId}
             onToggleFavorite={toggleFavorite}
-            onSelectPokemon={setSelectedPokemonId}
-            onExplorePokedex={() => setActiveTab("pokedex")}
+            onSelectPokemon={handleSelectPokemon}
+            onExplorePokedex={() => handleChangeTab("pokedex")}
           />
         )}
 
@@ -190,16 +223,17 @@ export function App() {
       <BottomNav
         activeTab={activeTab}
         favoritesCount={favorites.length}
-        onChangeTab={setActiveTab}
+        onChangeTab={handleChangeTab}
       />
 
       <PokemonDetailModal
         pokemonId={selectedPokemonId}
+        initialDetail={selectedPokemonDetail}
         defaultShiny={settings.showShinyByDefault}
         isFavorite={isFavorite}
         onToggleFavorite={toggleFavorite}
-        onSelectPokemon={setSelectedPokemonId}
-        onClose={() => setSelectedPokemonId(null)}
+        onSelectPokemon={handleSelectPokemon}
+        onClose={handleClosePokemon}
       />
 
       {!privacyConsent && (

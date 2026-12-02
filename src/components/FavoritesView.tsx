@@ -1,15 +1,16 @@
-import { Heart, ImageDown, Loader2, Search } from 'lucide-react';
-import { useMemo, useState } from 'react';
-import { exportFavoritesPosterImage } from '../services/imageExport';
-import type { FavoritePokemon, PokemonSummary } from '../types/pokemon';
-import { getOfficialArtworkUrl, getSpriteUrl } from '../utils/formatters';
-import { EmptyState } from './EmptyState';
-import { PokemonCard } from './PokemonCard';
+import { Heart, ImageDown, Loader2, Search } from "lucide-react";
+import { useMemo, useState } from "react";
+import { exportFavoritesPosterImage } from "../services/imageExport";
+import type { FavoritePokemon, PokemonSummary } from "../types/pokemon";
+import { getOfficialArtworkUrl, getSpriteUrl } from "../utils/formatters";
+import { EmptyState } from "./EmptyState";
+import { PokemonCard } from "./PokemonCard";
 
 interface FavoritesViewProps {
   favorites: FavoritePokemon[];
   showShiny?: boolean;
   isFavorite: (id: number) => boolean;
+  selectedPokemonId?: number | null;
   onToggleFavorite: (pokemon: PokemonSummary) => void;
   onSelectPokemon: (id: number) => void;
   onExplorePokedex: () => void;
@@ -19,22 +20,23 @@ export function FavoritesView({
   favorites,
   showShiny = false,
   isFavorite,
+  selectedPokemonId,
   onToggleFavorite,
   onSelectPokemon,
   onExplorePokedex,
 }: FavoritesViewProps) {
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState("");
   const [isExporting, setIsExporting] = useState(false);
   const [exportMsg, setExportMsg] = useState<string | null>(null);
 
   const filtered = useMemo(() => {
-    const clean = query.trim().toLowerCase().replace(/^#/, '');
+    const clean = query.trim().toLowerCase().replace(/^#/, "");
     if (!clean) return favorites;
     return favorites.filter(
       (fav) =>
         fav.name.toLowerCase().includes(clean) ||
         String(fav.id).includes(clean) ||
-        String(fav.id).padStart(4, '0').includes(clean)
+        String(fav.id).padStart(4, "0").includes(clean),
     );
   }, [favorites, query]);
 
@@ -44,9 +46,11 @@ export function FavoritesView({
     setExportMsg(null);
     try {
       await exportFavoritesPosterImage(favorites);
-      setExportMsg('Poster de favoritos exportado em PNG!');
+      setExportMsg("Poster de favoritos exportado em PNG!");
     } catch (err) {
-      setExportMsg(err instanceof Error ? err.message : 'Erro ao exportar imagem.');
+      setExportMsg(
+        err instanceof Error ? err.message : "Erro ao exportar imagem.",
+      );
     } finally {
       setIsExporting(false);
     }
@@ -85,19 +89,25 @@ export function FavoritesView({
           onClick={handleExportPoster}
           disabled={isExporting}
         >
-          {isExporting ? <Loader2 size={16} className="spin" /> : <ImageDown size={16} />}
+          {isExporting ? (
+            <Loader2 size={16} className="spin" />
+          ) : (
+            <ImageDown size={16} />
+          )}
           Exportar Poster PNG
         </button>
       </div>
 
-      {exportMsg && <p className="export-feedback export-feedback--banner">{exportMsg}</p>}
+      {exportMsg && (
+        <p className="export-feedback export-feedback--banner">{exportMsg}</p>
+      )}
 
       {filtered.length === 0 ? (
         <EmptyState
           title="Nenhum favorito correspondente"
           description="Nenhum Pokémon salvo corresponde à sua busca."
           actionLabel="Limpar filtro"
-          onAction={() => setQuery('')}
+          onAction={() => setQuery("")}
         />
       ) : (
         <div className="pokemon-grid">
@@ -116,6 +126,7 @@ export function FavoritesView({
                 pokemon={summary}
                 isFavorite={isFavorite(fav.id)}
                 showShiny={showShiny}
+                hasViewTransitionName={fav.id !== selectedPokemonId}
                 onSelect={onSelectPokemon}
                 onToggleFavorite={onToggleFavorite}
               />

@@ -1,18 +1,31 @@
-import { Download, Heart, ImageDown, Loader2, Ruler, Sparkles, Weight, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { usePokemonDetail } from '../hooks/usePokemonDetail';
-import { exportOfficialArtworkImage, exportPokemonCardImage } from '../services/imageExport';
-import type { PokemonSummary } from '../types/pokemon';
-import { formatPokemonName, formatPokemonNumber } from '../utils/formatters';
-import { getTypeStyle } from '../utils/typeColors';
-import { ErrorState } from './ErrorState';
-import { EvolutionChain } from './EvolutionChain';
-import { MovesSection } from './MovesSection';
-import { StatsBars } from './StatsBars';
-import { TypeBadge } from './TypeBadge';
+import {
+    Download,
+    Heart,
+    ImageDown,
+    Loader2,
+    Ruler,
+    Sparkles,
+    Weight,
+    X,
+} from "lucide-react";
+import { useEffect, useState } from "react";
+import { usePokemonDetail } from "../hooks/usePokemonDetail";
+import {
+    exportOfficialArtworkImage,
+    exportPokemonCardImage,
+} from "../services/imageExport";
+import type { PokemonSummary } from "../types/pokemon";
+import { formatPokemonName, formatPokemonNumber } from "../utils/formatters";
+import { getTypeStyle } from "../utils/typeColors";
+import { ErrorState } from "./ErrorState";
+import { EvolutionChain } from "./EvolutionChain";
+import { MovesSection } from "./MovesSection";
+import { StatsBars } from "./StatsBars";
+import { TypeBadge } from "./TypeBadge";
 
 interface PokemonDetailModalProps {
   pokemonId: number | null;
+  initialDetail?: import("../types/pokemon").PokemonDetail | null;
   defaultShiny?: boolean;
   isFavorite: (id: number) => boolean;
   onToggleFavorite: (pokemon: PokemonSummary) => void;
@@ -22,6 +35,7 @@ interface PokemonDetailModalProps {
 
 export function PokemonDetailModal({
   pokemonId,
+  initialDetail = null,
   defaultShiny = false,
   isFavorite,
   onToggleFavorite,
@@ -38,10 +52,12 @@ export function PokemonDetailModal({
     movesError,
     hasMoreMoves,
     loadMoreMoves,
-  } = usePokemonDetail(pokemonId);
+  } = usePokemonDetail(pokemonId, initialDetail);
 
   const [isShiny, setIsShiny] = useState(defaultShiny);
-  const [exportStatus, setExportStatus] = useState<'idle' | 'card' | 'art'>('idle');
+  const [exportStatus, setExportStatus] = useState<"idle" | "card" | "art">(
+    "idle",
+  );
   const [exportMessage, setExportMessage] = useState<string | null>(null);
 
   useEffect(() => {
@@ -52,48 +68,54 @@ export function PokemonDetailModal({
   useEffect(() => {
     if (pokemonId === null) return;
     const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === "Escape") onClose();
     };
-    document.body.style.overflow = 'hidden';
-    window.addEventListener('keydown', handleKey);
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", handleKey);
     return () => {
-      document.body.style.overflow = '';
-      window.removeEventListener('keydown', handleKey);
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", handleKey);
     };
   }, [pokemonId, onClose]);
 
   if (pokemonId === null) return null;
 
-  const primaryColor = detail ? getTypeStyle(detail.types[0] ?? 'normal').color : '#dc2626';
+  const primaryColor = detail
+    ? getTypeStyle(detail.types[0] ?? "normal").color
+    : "#dc2626";
   const secondaryColor = detail
-    ? getTypeStyle(detail.types[1] ?? detail.types[0] ?? 'normal').color
-    : '#ef4444';
+    ? getTypeStyle(detail.types[1] ?? detail.types[0] ?? "normal").color
+    : "#ef4444";
 
   const handleExportCard = async () => {
-    if (!detail || exportStatus !== 'idle') return;
-    setExportStatus('card');
+    if (!detail || exportStatus !== "idle") return;
+    setExportStatus("card");
     setExportMessage(null);
     try {
       await exportPokemonCardImage(detail, isShiny);
-      setExportMessage('Card PNG exportado com sucesso!');
+      setExportMessage("Card PNG exportado com sucesso!");
     } catch (err) {
-      setExportMessage(err instanceof Error ? err.message : 'Erro ao exportar card.');
+      setExportMessage(
+        err instanceof Error ? err.message : "Erro ao exportar card.",
+      );
     } finally {
-      setExportStatus('idle');
+      setExportStatus("idle");
     }
   };
 
   const handleExportArt = async () => {
-    if (!detail || exportStatus !== 'idle') return;
-    setExportStatus('art');
+    if (!detail || exportStatus !== "idle") return;
+    setExportStatus("art");
     setExportMessage(null);
     try {
       await exportOfficialArtworkImage(detail, isShiny);
-      setExportMessage('Arte oficial baixada com sucesso!');
+      setExportMessage("Arte oficial baixada com sucesso!");
     } catch (err) {
-      setExportMessage(err instanceof Error ? err.message : 'Erro ao baixar imagem.');
+      setExportMessage(
+        err instanceof Error ? err.message : "Erro ao baixar imagem.",
+      );
     } finally {
-      setExportStatus('idle');
+      setExportStatus("idle");
     }
   };
 
@@ -103,7 +125,11 @@ export function PokemonDetailModal({
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label={detail ? `Detalhes de ${formatPokemonName(detail.name)}` : 'Detalhes do Pokémon'}
+      aria-label={
+        detail
+          ? `Detalhes de ${formatPokemonName(detail.name)}`
+          : "Detalhes do Pokémon"
+      }
     >
       <div className="detail-modal" onClick={(e) => e.stopPropagation()}>
         <button
@@ -142,11 +168,13 @@ export function PokemonDetailModal({
             >
               <div className="detail-hero__meta">
                 <div className="detail-hero__top-row">
-                  <span className="detail-hero__number">{formatPokemonNumber(detail.id)}</span>
+                  <span className="detail-hero__number">
+                    {formatPokemonNumber(detail.id)}
+                  </span>
                   <div className="detail-hero__actions">
                     <button
                       type="button"
-                      className={`hero-icon-btn ${isShiny ? 'is-active' : ''}`}
+                      className={`hero-icon-btn ${isShiny ? "is-active" : ""}`}
                       onClick={() => setIsShiny((s) => !s)}
                       title="Alternar forma Shiny"
                       aria-label="Alternar forma Shiny"
@@ -155,22 +183,30 @@ export function PokemonDetailModal({
                     </button>
                     <button
                       type="button"
-                      className={`hero-icon-btn ${isFavorite(detail.id) ? 'is-fav' : ''}`}
+                      className={`hero-icon-btn ${isFavorite(detail.id) ? "is-fav" : ""}`}
                       onClick={() => onToggleFavorite(detail)}
-                      title={isFavorite(detail.id) ? 'Remover dos favoritos' : 'Favoritar Pokémon'}
+                      title={
+                        isFavorite(detail.id)
+                          ? "Remover dos favoritos"
+                          : "Favoritar Pokémon"
+                      }
                       aria-label={
-                        isFavorite(detail.id) ? 'Remover dos favoritos' : 'Favoritar Pokémon'
+                        isFavorite(detail.id)
+                          ? "Remover dos favoritos"
+                          : "Favoritar Pokémon"
                       }
                     >
                       <Heart
                         size={17}
-                        fill={isFavorite(detail.id) ? 'currentColor' : 'none'}
+                        fill={isFavorite(detail.id) ? "currentColor" : "none"}
                       />
                     </button>
                   </div>
                 </div>
 
-                <h2 className="detail-hero__name">{formatPokemonName(detail.name)}</h2>
+                <h2 className="detail-hero__name">
+                  {formatPokemonName(detail.name)}
+                </h2>
                 <p className="detail-hero__genus">{detail.genus}</p>
 
                 <div className="detail-hero__types">
@@ -185,6 +221,7 @@ export function PokemonDetailModal({
                   src={isShiny ? detail.shinyArtworkUrl : detail.artworkUrl}
                   alt={formatPokemonName(detail.name)}
                   className="detail-hero__artwork"
+                  style={{ viewTransitionName: `pokemon-art-${detail.id}` }}
                 />
               </div>
             </header>
@@ -195,9 +232,9 @@ export function PokemonDetailModal({
                   type="button"
                   className="btn btn--primary"
                   onClick={handleExportCard}
-                  disabled={exportStatus !== 'idle'}
+                  disabled={exportStatus !== "idle"}
                 >
-                  {exportStatus === 'card' ? (
+                  {exportStatus === "card" ? (
                     <Loader2 size={16} className="spin" />
                   ) : (
                     <ImageDown size={16} />
@@ -208,22 +245,26 @@ export function PokemonDetailModal({
                   type="button"
                   className="btn btn--secondary"
                   onClick={handleExportArt}
-                  disabled={exportStatus !== 'idle'}
+                  disabled={exportStatus !== "idle"}
                 >
-                  {exportStatus === 'art' ? (
+                  {exportStatus === "art" ? (
                     <Loader2 size={16} className="spin" />
                   ) : (
                     <Download size={16} />
                   )}
                   Baixar Arte PNG
                 </button>
-                {exportMessage && <span className="export-feedback">{exportMessage}</span>}
+                {exportMessage && (
+                  <span className="export-feedback">{exportMessage}</span>
+                )}
               </div>
 
               <section className="detail-section">
                 <div className="detail-section__header">
                   <h3>Descrição</h3>
-                  <span className="lang-pill">{detail.descriptionLanguage.toUpperCase()}</span>
+                  <span className="lang-pill">
+                    {detail.descriptionLanguage.toUpperCase()}
+                  </span>
                 </div>
                 <p className="detail-description">{detail.description}</p>
               </section>
@@ -241,7 +282,9 @@ export function PokemonDetailModal({
                   <span className="metric-box__label">
                     <Weight size={14} /> Peso
                   </span>
-                  <strong className="metric-box__value">{detail.weightKg.toFixed(1)} kg</strong>
+                  <strong className="metric-box__value">
+                    {detail.weightKg.toFixed(1)} kg
+                  </strong>
                 </div>
               </section>
 
@@ -253,13 +296,19 @@ export function PokemonDetailModal({
                       <div className="ability-card__head">
                         <strong>{ab.displayName}</strong>
                         <div className="ability-card__tags">
-                          {ab.isHidden && <span className="hidden-tag">Oculta</span>}
+                          {ab.isHidden && (
+                            <span className="hidden-tag">Oculta</span>
+                          )}
                           {ab.language && (
-                            <span className="lang-pill">{ab.language.toUpperCase()}</span>
+                            <span className="lang-pill">
+                              {ab.language.toUpperCase()}
+                            </span>
                           )}
                         </div>
                       </div>
-                      {ab.description && <p className="ability-card__desc">{ab.description}</p>}
+                      {ab.description && (
+                        <p className="ability-card__desc">{ab.description}</p>
+                      )}
                     </div>
                   ))}
                 </div>
@@ -282,7 +331,9 @@ export function PokemonDetailModal({
               <section className="detail-section">
                 <div className="detail-section__header">
                   <h3>Golpes (Moves)</h3>
-                  <span className="muted-text">{detail.moves.length} golpes</span>
+                  <span className="muted-text">
+                    {detail.moves.length} golpes
+                  </span>
                 </div>
                 <MovesSection
                   moveRefs={detail.moves}

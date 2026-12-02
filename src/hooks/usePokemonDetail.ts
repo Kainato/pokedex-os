@@ -1,12 +1,17 @@
-import { useCallback, useEffect, useState } from 'react';
-import { fetchMoveDetail, fetchPokemonDetail } from '../services/pokeapi';
-import type { PokemonDetail, PokemonMoveDetail } from '../types/pokemon';
+import { useCallback, useEffect, useState } from "react";
+import { fetchMoveDetail, fetchPokemonDetail } from "../services/pokeapi";
+import type { PokemonDetail, PokemonMoveDetail } from "../types/pokemon";
 
 const MOVES_BATCH = 8;
 
-export function usePokemonDetail(pokemonId: number | null) {
-  const [detail, setDetail] = useState<PokemonDetail | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
+export function usePokemonDetail(
+  pokemonId: number | null,
+  initialDetail: PokemonDetail | null = null,
+) {
+  const [detail, setDetail] = useState<PokemonDetail | null>(initialDetail);
+  const [isLoading, setIsLoading] = useState(
+    pokemonId !== null && initialDetail === null,
+  );
   const [error, setError] = useState<string | null>(null);
   const [retryCount, setRetryCount] = useState(0);
 
@@ -18,6 +23,13 @@ export function usePokemonDetail(pokemonId: number | null) {
     if (pokemonId === null) {
       setDetail(null);
       setLoadedMoves([]);
+      setError(null);
+      return;
+    }
+
+    if (initialDetail?.id === pokemonId) {
+      setDetail(initialDetail);
+      setIsLoading(false);
       setError(null);
       return;
     }
@@ -35,7 +47,11 @@ export function usePokemonDetail(pokemonId: number | null) {
       })
       .catch((err: unknown) => {
         if (!active) return;
-        setError(err instanceof Error ? err.message : 'Erro ao carregar detalhes do Pokémon.');
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Erro ao carregar detalhes do Pokémon.",
+        );
       })
       .finally(() => {
         if (active) setIsLoading(false);
@@ -44,7 +60,7 @@ export function usePokemonDetail(pokemonId: number | null) {
     return () => {
       active = false;
     };
-  }, [pokemonId, retryCount]);
+  }, [pokemonId, initialDetail, retryCount]);
 
   // Load initial batch of moves once detail arrives
   useEffect(() => {
@@ -62,7 +78,9 @@ export function usePokemonDetail(pokemonId: number | null) {
       })
       .catch((err: unknown) => {
         if (!active) return;
-        setMovesError(err instanceof Error ? err.message : 'Erro ao carregar golpes.');
+        setMovesError(
+          err instanceof Error ? err.message : "Erro ao carregar golpes.",
+        );
       })
       .finally(() => {
         if (active) setIsMovesLoading(false);
@@ -75,16 +93,23 @@ export function usePokemonDetail(pokemonId: number | null) {
 
   const loadMoreMoves = useCallback(async () => {
     if (!detail || isMovesLoading) return;
-    const nextBatch = detail.moves.slice(loadedMoves.length, loadedMoves.length + MOVES_BATCH);
+    const nextBatch = detail.moves.slice(
+      loadedMoves.length,
+      loadedMoves.length + MOVES_BATCH,
+    );
     if (nextBatch.length === 0) return;
 
     setIsMovesLoading(true);
     setMovesError(null);
     try {
-      const more = await Promise.all(nextBatch.map((m) => fetchMoveDetail(m.name)));
+      const more = await Promise.all(
+        nextBatch.map((m) => fetchMoveDetail(m.name)),
+      );
       setLoadedMoves((prev) => [...prev, ...more]);
     } catch (err: unknown) {
-      setMovesError(err instanceof Error ? err.message : 'Erro ao carregar mais golpes.');
+      setMovesError(
+        err instanceof Error ? err.message : "Erro ao carregar mais golpes.",
+      );
     } finally {
       setIsMovesLoading(false);
     }

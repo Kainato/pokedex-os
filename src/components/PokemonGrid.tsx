@@ -1,9 +1,9 @@
-import { useInfiniteScroll } from '../hooks/useInfiniteScroll';
-import type { PokemonSummary } from '../types/pokemon';
-import { EmptyState } from './EmptyState';
-import { ErrorState } from './ErrorState';
-import { PokemonCard } from './PokemonCard';
-import { PokemonCardSkeleton } from './PokemonCardSkeleton';
+import { useInfiniteScroll } from "../hooks/useInfiniteScroll";
+import type { PokemonSummary } from "../types/pokemon";
+import { EmptyState } from "./EmptyState";
+import { ErrorState } from "./ErrorState";
+import { PokemonCard } from "./PokemonCard";
+import { PokemonCardSkeleton } from "./PokemonCardSkeleton";
 
 interface PokemonGridProps {
   items: PokemonSummary[];
@@ -13,6 +13,7 @@ interface PokemonGridProps {
   error: string | null;
   showShiny?: boolean;
   isFavorite: (id: number) => boolean;
+  selectedPokemonId?: number | null;
   onToggleFavorite: (pokemon: PokemonSummary) => void;
   onSelectPokemon: (id: number) => void;
   onLoadMore: () => void;
@@ -28,6 +29,7 @@ export function PokemonGrid({
   error,
   showShiny = false,
   isFavorite,
+  selectedPokemonId,
   onToggleFavorite,
   onSelectPokemon,
   onLoadMore,
@@ -42,7 +44,11 @@ export function PokemonGrid({
 
   if (isInitialLoading) {
     return (
-      <div className="pokemon-grid" aria-busy="true" aria-label="Carregando Pokémon">
+      <div
+        className="pokemon-grid"
+        aria-busy="true"
+        aria-label="Carregando Pokémon"
+      >
         {Array.from({ length: 18 }).map((_, idx) => (
           <PokemonCardSkeleton key={idx} />
         ))}
@@ -59,7 +65,7 @@ export function PokemonGrid({
       <EmptyState
         title="Nenhum Pokémon encontrado"
         description="Tente buscar por outro nome ou número, ou remova o filtro de tipo selecionado."
-        actionLabel={onClearFilters ? 'Limpar filtros' : undefined}
+        actionLabel={onClearFilters ? "Limpar filtros" : undefined}
         onAction={onClearFilters}
       />
     );
@@ -74,6 +80,7 @@ export function PokemonGrid({
             pokemon={pokemon}
             isFavorite={isFavorite(pokemon.id)}
             showShiny={showShiny}
+            hasViewTransitionName={pokemon.id !== selectedPokemonId}
             onSelect={onSelectPokemon}
             onToggleFavorite={onToggleFavorite}
           />
@@ -94,7 +101,9 @@ export function PokemonGrid({
         </div>
       )}
 
-      {hasMore && !error && <div ref={sentinelRef} className="scroll-sentinel" aria-hidden="true" />}
+      {hasMore && !error && (
+        <div ref={sentinelRef} className="scroll-sentinel" aria-hidden="true" />
+      )}
     </>
   );
 }
