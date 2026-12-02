@@ -1,31 +1,55 @@
-import { Database, HeartOff, Monitor, Moon, Sparkles, Sun, Trash2 } from 'lucide-react';
-import { useState } from 'react';
-import { clearApiCache, getCacheStats } from '../services/cache';
-import type { AppSettings, ThemeMode } from '../types/settings';
+import {
+  Database,
+  Download,
+  FileText,
+  HeartOff,
+  Monitor,
+  Moon,
+  ShieldCheck,
+  Sparkles,
+  Sun,
+  Trash2,
+} from "lucide-react";
+import { useState } from "react";
+import { clearApiCache, getCacheStats } from "../services/cache";
+import type { PrivacyConsent } from "../types/privacy";
+import type { AppSettings, ThemeMode } from "../types/settings";
+import type { LegalDocument } from "./LegalModal";
 
 interface SettingsViewProps {
   settings: AppSettings;
   favoritesCount: number;
+  privacyConsent: PrivacyConsent | null;
   onChangeTheme: (theme: ThemeMode) => void;
   onToggleShinyDefault: (value: boolean) => void;
   onClearFavorites: () => void;
+  onOpenLegal: (document: LegalDocument) => void;
+  onRevokeConsent: () => void;
+  onExportData: () => void;
+  onDeleteAllData: () => void;
 }
 
 export function SettingsView({
   settings,
   favoritesCount,
+  privacyConsent,
   onChangeTheme,
   onToggleShinyDefault,
   onClearFavorites,
+  onOpenLegal,
+  onRevokeConsent,
+  onExportData,
+  onDeleteAllData,
 }: SettingsViewProps) {
   const [cacheStats, setCacheStats] = useState(() => getCacheStats());
   const [feedback, setFeedback] = useState<string | null>(null);
   const [confirmClearFavs, setConfirmClearFavs] = useState(false);
+  const [confirmDeleteData, setConfirmDeleteData] = useState(false);
 
   const handleClearCache = () => {
     clearApiCache();
     setCacheStats(getCacheStats());
-    setFeedback('Cache local da PokéAPI limpo com sucesso.');
+    setFeedback("Cache local da PokéAPI limpo com sucesso.");
   };
 
   const handleClearFavorites = () => {
@@ -35,35 +59,37 @@ export function SettingsView({
     }
     onClearFavorites();
     setConfirmClearFavs(false);
-    setFeedback('Todos os favoritos foram removidos.');
+    setFeedback("Todos os favoritos foram removidos.");
   };
 
   return (
     <section className="settings-view" aria-label="Configurações">
       <div className="settings-card">
         <h2 className="settings-card__title">Aparência</h2>
-        <p className="settings-card__desc">Escolha entre tema claro, escuro ou automático do sistema.</p>
+        <p className="settings-card__desc">
+          Escolha entre tema claro, escuro ou automático do sistema.
+        </p>
         <div className="theme-options" role="radiogroup" aria-label="Tema">
           <button
             type="button"
-            className={`theme-option ${settings.theme === 'light' ? 'is-active' : ''}`}
-            onClick={() => onChangeTheme('light')}
+            className={`theme-option ${settings.theme === "light" ? "is-active" : ""}`}
+            onClick={() => onChangeTheme("light")}
           >
             <Sun size={18} />
             Claro
           </button>
           <button
             type="button"
-            className={`theme-option ${settings.theme === 'dark' ? 'is-active' : ''}`}
-            onClick={() => onChangeTheme('dark')}
+            className={`theme-option ${settings.theme === "dark" ? "is-active" : ""}`}
+            onClick={() => onChangeTheme("dark")}
           >
             <Moon size={18} />
             Escuro
           </button>
           <button
             type="button"
-            className={`theme-option ${settings.theme === 'system' ? 'is-active' : ''}`}
-            onClick={() => onChangeTheme('system')}
+            className={`theme-option ${settings.theme === "system" ? "is-active" : ""}`}
+            onClick={() => onChangeTheme("system")}
           >
             <Monitor size={18} />
             Sistema
@@ -78,7 +104,8 @@ export function SettingsView({
               <Sparkles size={17} /> Exibir versão Shiny por padrão
             </h2>
             <p className="settings-card__desc">
-              Mostra a arte oficial Shiny nos cards e ao abrir a tela de detalhes.
+              Mostra a arte oficial Shiny nos cards e ao abrir a tela de
+              detalhes.
             </p>
           </div>
           <label className="switch">
@@ -97,8 +124,8 @@ export function SettingsView({
           <Database size={17} /> Cache e Armazenamento Local
         </h2>
         <p className="settings-card__desc">
-          Os dados da PokéAPI (Pokémon, espécies, evoluções e golpes) são armazenados localmente para
-          carregamento instantâneo.
+          Os dados da PokéAPI (Pokémon, espécies, evoluções e golpes) são
+          armazenados localmente para carregamento instantâneo.
         </p>
 
         <div className="settings-stats">
@@ -117,7 +144,11 @@ export function SettingsView({
         </div>
 
         <div className="settings-actions">
-          <button type="button" className="btn btn--secondary" onClick={handleClearCache}>
+          <button
+            type="button"
+            className="btn btn--secondary"
+            onClick={handleClearCache}
+          >
             <Trash2 size={16} />
             Limpar cache da API
           </button>
@@ -125,26 +156,95 @@ export function SettingsView({
           {favoritesCount > 0 && (
             <button
               type="button"
-              className={`btn ${confirmClearFavs ? 'btn--danger' : 'btn--secondary'}`}
+              className={`btn ${confirmClearFavs ? "btn--danger" : "btn--secondary"}`}
               onClick={handleClearFavorites}
             >
               <HeartOff size={16} />
-              {confirmClearFavs ? 'Confirmar exclusão dos favoritos' : 'Limpar favoritos'}
+              {confirmClearFavs
+                ? "Confirmar exclusão dos favoritos"
+                : "Limpar favoritos"}
             </button>
           )}
         </div>
 
-        {feedback && <p className="export-feedback export-feedback--banner">{feedback}</p>}
+        {feedback && (
+          <p className="export-feedback export-feedback--banner">{feedback}</p>
+        )}
       </div>
 
       <div className="settings-card">
         <h2 className="settings-card__title">Sobre os dados</h2>
         <p className="settings-card__desc">
-          Dados fornecidos pela <strong>PokéAPI v2</strong>. Descrições de Pokémon, habilidades e
-          golpes priorizam o idioma Português quando disponível na API, com fallback automático para
-          Inglês. Você pode exportar cards em PNG na tela de detalhes ou um poster dos favoritos na
-          aba Favoritos.
+          Dados fornecidos pela <strong>PokéAPI v2</strong>. Descrições de
+          Pokémon, habilidades e golpes priorizam o idioma Português quando
+          disponível na API, com fallback automático para Inglês. Você pode
+          exportar cards em PNG na tela de detalhes ou um poster dos favoritos
+          na aba Favoritos.
         </p>
+      </div>
+
+      <div className="settings-card">
+        <h2 className="settings-card__title">
+          <ShieldCheck size={17} /> Privacidade e dados
+        </h2>
+        <p className="settings-card__desc">
+          O armazenamento local contém apenas preferências, favoritos, cache e o
+          registro do seu consentimento. O cache expira em 7 dias; os demais
+          dados ficam no dispositivo até serem removidos.
+        </p>
+        {privacyConsent ? (
+          <p className="privacy-consent-status">
+            Aceite registrado em{" "}
+            {new Date(privacyConsent.acceptedAt).toLocaleString("pt-BR")} •
+            versão {privacyConsent.termsVersion}
+          </p>
+        ) : (
+          <p className="privacy-consent-status">
+            Nenhum consentimento registrado.
+          </p>
+        )}
+        <div className="settings-actions">
+          <button
+            type="button"
+            className="btn btn--secondary"
+            onClick={onExportData}
+          >
+            <Download size={16} /> Baixar meus dados
+          </button>
+          {privacyConsent && (
+            <button
+              type="button"
+              className="btn btn--secondary"
+              onClick={onRevokeConsent}
+            >
+              Rever consentimento
+            </button>
+          )}
+          <button
+            type="button"
+            className={`btn ${confirmDeleteData ? "btn--danger" : "btn--secondary"}`}
+            onClick={() => {
+              if (confirmDeleteData) onDeleteAllData();
+              else setConfirmDeleteData(true);
+            }}
+          >
+            <Trash2 size={16} />
+            {confirmDeleteData
+              ? "Confirmar exclusão total"
+              : "Excluir todos os meus dados"}
+          </button>
+        </div>
+        <div className="legal-links" aria-label="Documentos legais">
+          <button type="button" onClick={() => onOpenLegal("privacy")}>
+            <FileText size={15} /> Privacidade
+          </button>
+          <button type="button" onClick={() => onOpenLegal("terms")}>
+            <FileText size={15} /> Termos de Uso
+          </button>
+          <button type="button" onClick={() => onOpenLegal("licenses")}>
+            <FileText size={15} /> Licenças
+          </button>
+        </div>
       </div>
     </section>
   );
