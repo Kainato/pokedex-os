@@ -115,6 +115,18 @@ Em provedores com integração direta ao Vite, use:
 - **Comando de build:** `npm run build`
 - **Diretório de saída:** `dist`
 
+### GitHub Pages
+
+O repositório já possui um workflow para publicar o aplicativo automaticamente a partir da branch `master`.
+
+1. Acesse **Settings → Pages** no GitHub.
+2. Em **Build and deployment**, selecione **GitHub Actions** como fonte.
+3. Envie as alterações do projeto para a branch `master`.
+4. Acompanhe a execução em **Actions → Deploy to GitHub Pages**.
+5. Após a conclusão, acesse `https://kainato.github.io/pokedex-os/`.
+
+Para publicar novamente sem um novo commit, use **Actions → Deploy to GitHub Pages → Run workflow**.
+
 ## Licenças e atribuições
 
 - Os dados de Pokémon são fornecidos pela PokéAPI.
