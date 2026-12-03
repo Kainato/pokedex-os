@@ -1,5 +1,5 @@
-import type { PokemonStat } from '../../../types/pokemon';
-import { getStatColor } from '../../../utils/formatters';
+import type { PokemonStat } from "../../../types/pokemon";
+import { getStatColor } from "../../../utils/formatters";
 
 interface StatsBarsProps {
   stats: PokemonStat[];
@@ -20,7 +20,7 @@ export function StatsBars({ stats }: StatsBarsProps) {
               <div
                 className="stat-row__fill"
                 style={{
-                  width: `${Math.max(4, pct)}%`,
+                  transform: `scaleX(${Math.max(4, pct) / 100})`,
                   backgroundColor: getStatColor(stat.baseStat),
                 }}
               />

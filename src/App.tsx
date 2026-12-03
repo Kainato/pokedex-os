@@ -125,7 +125,6 @@ export function App() {
               error={error}
               showShiny={settings.showShinyByDefault}
               isFavorite={isFavorite}
-              selectedPokemonId={selectedPokemonId}
               onToggleFavorite={toggleFavorite}
               onSelectPokemon={handleSelectPokemon}
               onLoadMore={loadMore}
@@ -142,7 +141,6 @@ export function App() {
             favorites={favorites}
             showShiny={settings.showShinyByDefault}
             isFavorite={isFavorite}
-            selectedPokemonId={selectedPokemonId}
             onToggleFavorite={toggleFavorite}
             onSelectPokemon={handleSelectPokemon}
             onExplorePokedex={() => handleChangeTab("pokedex")}

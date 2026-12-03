@@ -1,16 +1,15 @@
 import { Heart, ImageDown, Loader2, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { exportFavoritesPosterImage } from "../../../services/imageExport";
+import { EmptyState } from "../../../shared/components/EmptyState";
 import type { FavoritePokemon, PokemonSummary } from "../../../types/pokemon";
 import { getOfficialArtworkUrl, getSpriteUrl } from "../../../utils/formatters";
-import { EmptyState } from "../../../shared/components/EmptyState";
 import { PokemonCard } from "../../pokedex/components/PokemonCard";
 
 interface FavoritesViewProps {
   favorites: FavoritePokemon[];
   showShiny?: boolean;
   isFavorite: (id: number) => boolean;
-  selectedPokemonId?: number | null;
   onToggleFavorite: (pokemon: PokemonSummary) => void;
   onSelectPokemon: (id: number) => void;
   onExplorePokedex: () => void;
@@ -20,7 +19,6 @@ export function FavoritesView({
   favorites,
   showShiny = false,
   isFavorite,
-  selectedPokemonId,
   onToggleFavorite,
   onSelectPokemon,
   onExplorePokedex,
@@ -126,7 +124,6 @@ export function FavoritesView({
                 pokemon={summary}
                 isFavorite={isFavorite(fav.id)}
                 showShiny={showShiny}
-                hasViewTransitionName={fav.id !== selectedPokemonId}
                 onSelect={onSelectPokemon}
                 onToggleFavorite={onToggleFavorite}
               />

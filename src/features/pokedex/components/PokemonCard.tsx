@@ -1,14 +1,18 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { Heart } from "lucide-react";
-import type { PokemonSummary } from "../../../types/pokemon";
-import { formatPokemonName, formatPokemonNumber } from "../../../utils/formatters";
-import { getTypeStyle } from "../../../utils/typeColors";
 import { TypeBadge } from "../../../shared/components/TypeBadge";
+import type { PokemonSummary } from "../../../types/pokemon";
+import {
+    formatPokemonName,
+    formatPokemonNumber,
+} from "../../../utils/formatters";
+import { getTypeStyle } from "../../../utils/typeColors";
+import { pokemonDetailQueryOptions } from "../../pokemon/hooks/usePokemonDetail";
 
 interface PokemonCardProps {
   pokemon: PokemonSummary;
   isFavorite: boolean;
   showShiny?: boolean;
-  hasViewTransitionName?: boolean;
   onSelect: (id: number) => void;
   onToggleFavorite: (pokemon: PokemonSummary) => void;
 }
@@ -17,12 +21,15 @@ export function PokemonCard({
   pokemon,
   isFavorite,
   showShiny = false,
-  hasViewTransitionName = true,
   onSelect,
   onToggleFavorite,
 }: PokemonCardProps) {
   const primaryStyle = getTypeStyle(pokemon.types[0] ?? "normal");
   const artwork = showShiny ? pokemon.shinyArtworkUrl : pokemon.artworkUrl;
+  const queryClient = useQueryClient();
+  const prefetchDetail = () => {
+    void queryClient.prefetchQuery(pokemonDetailQueryOptions(pokemon.id));
+  };
 
   return (
     <article
@@ -33,6 +40,8 @@ export function PokemonCard({
           "--card-soft": primaryStyle.bgSoft,
         } as React.CSSProperties
       }
+      onPointerEnter={prefetchDetail}
+      onFocus={prefetchDetail}
       onClick={() => onSelect(pokemon.id)}
       role="button"
       tabIndex={0}
@@ -70,11 +79,7 @@ export function PokemonCard({
           alt={formatPokemonName(pokemon.name)}
           loading="lazy"
           className="pokemon-card__image"
-          style={
-            hasViewTransitionName
-              ? { viewTransitionName: `pokemon-art-${pokemon.id}` }
-              : undefined
-          }
+          data-art-id={pokemon.id}
         />
       </div>
 

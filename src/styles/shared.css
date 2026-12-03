@@ -117,7 +117,6 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   background: var(--nav-bg);
-  backdrop-filter: blur(14px);
   border-top: 1px solid var(--border);
   padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
 }

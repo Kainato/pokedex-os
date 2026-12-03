@@ -4,7 +4,6 @@
   inset: 0;
   z-index: 60;
   background: var(--backdrop);
-  backdrop-filter: blur(4px);
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -53,7 +52,6 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  backdrop-filter: blur(6px);
 }
 
 .detail-hero {
@@ -339,8 +337,10 @@
 
 .stat-row__fill {
   height: 100%;
+  width: 100%;
   border-radius: 999px;
-  transition: width 0.35s ease;
+  transform-origin: left center;
+  transition: transform 0.35s ease;
 }
 
 .stat-row--total {
@@ -558,4 +558,10 @@
 
 .detail-error-wrap {
   padding: 20px;
+}
+
+.hero-skeleton-text {
+  display: block;
+  width: 50%;
+  height: 12px;
 }

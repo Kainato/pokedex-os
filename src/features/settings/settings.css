@@ -265,7 +265,6 @@ select:focus-visible,
   align-items: center;
   justify-content: center;
   background: var(--backdrop);
-  backdrop-filter: blur(5px);
 }
 
 .legal-modal {
@@ -395,6 +394,11 @@ select:focus-visible,
 
 ::view-transition-new(root) {
   animation-name: fade-in;
+}
+
+html[data-vt-instant-root]::view-transition-old(root),
+html[data-vt-instant-root]::view-transition-new(root) {
+  animation: none;
 }
 
 @keyframes fade-out {
