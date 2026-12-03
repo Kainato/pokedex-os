@@ -1,28 +1,24 @@
 import { Moon, Sun } from "lucide-react";
 import { useState } from "react";
-import { BottomNav } from "./components/BottomNav";
-import { ConsentBanner } from "./components/ConsentBanner";
-import { FavoritesView } from "./components/FavoritesView";
-import { LegalModal, type LegalDocument } from "./components/LegalModal";
-import { PokemonDetailModal } from "./components/PokemonDetailModal";
-import { PokemonGrid } from "./components/PokemonGrid";
-import { SearchFilterBar } from "./components/SearchFilterBar";
-import { SettingsView } from "./components/SettingsView";
-import { useDebounce } from "./hooks/useDebounce";
-import { useFavorites } from "./hooks/useFavorites";
-import { usePokemonList } from "./hooks/usePokemonList";
-import { useTheme } from "./hooks/useTheme";
-import { fetchPokemonDetail } from "./services/pokeapi";
+import { FavoritesView } from "./features/favorites/components/FavoritesView";
+import { useFavorites } from "./features/favorites/hooks/useFavorites";
+import { PokemonGrid } from "./features/pokedex/components/PokemonGrid";
+import { SearchFilterBar } from "./features/pokedex/components/SearchFilterBar";
+import { usePokemonList } from "./features/pokedex/hooks/usePokemonList";
+import { PokemonDetailModal } from "./features/pokemon/components/PokemonDetailModal";
+import { usePokemonSelection } from "./features/pokemon/hooks/usePokemonSelection";
+import { ConsentBanner } from "./features/privacy/components/ConsentBanner";
 import {
-    clearAllLocalData,
-    clearPrivacyConsent,
-    exportLocalData,
-    LEGAL_DOCUMENT_VERSION,
-    loadPrivacyConsent,
-    savePrivacyConsent,
-} from "./services/privacy";
-import type { PokemonDetail, PokemonTypeName } from "./types/pokemon";
-import type { ConsentChoice } from "./types/privacy";
+    LegalModal,
+    type LegalDocument,
+} from "./features/privacy/components/LegalModal";
+import { usePrivacyConsent } from "./features/privacy/hooks/usePrivacyConsent";
+import { SettingsView } from "./features/settings/components/SettingsView";
+import { useSettings } from "./features/settings/context/SettingsContext";
+import { exportLocalData } from "./services/privacy";
+import { BottomNav } from "./shared/components/BottomNav";
+import { useDebounce } from "./shared/hooks/useDebounce";
+import type { PokemonTypeName } from "./types/pokemon";
 import type { BottomTab } from "./types/settings";
 import { runViewTransition } from "./utils/viewTransition";
 
@@ -30,28 +26,22 @@ export function App() {
   const [legalDocument, setLegalDocument] = useState<LegalDocument | null>(
     null,
   );
-  const [privacyConsent, setPrivacyConsent] = useState(() =>
-    loadPrivacyConsent(),
-  );
+  const {
+    privacyConsent,
+    handleConsent,
+    handleRevokeConsent,
+    handleDeleteAllData,
+  } = usePrivacyConsent();
   const [activeTab, setActiveTab] = useState<BottomTab>("pokedex");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedType, setSelectedType] = useState<PokemonTypeName | null>(
     null,
   );
-  const [selectedPokemonId, setSelectedPokemonId] = useState<number | null>(
-    null,
-  );
-  const [selectedPokemonDetail, setSelectedPokemonDetail] =
-    useState<PokemonDetail | null>(null);
+  const { selectedPokemonId, handleSelectPokemon, handleClosePokemon } =
+    usePokemonSelection();
 
   const debouncedQuery = useDebounce(searchQuery, 220);
-  const {
-    settings,
-    resolvedTheme,
-    setTheme,
-    toggleLightDark,
-    setShowShinyByDefault,
-  } = useTheme();
+  const { settings, resolvedTheme, toggleLightDark } = useSettings();
   const { favorites, isFavorite, toggleFavorite, clearFavorites } =
     useFavorites();
 
@@ -77,51 +67,6 @@ export function App() {
   const handleChangeTab = (tab: BottomTab) => {
     if (tab === activeTab) return;
     runViewTransition(() => setActiveTab(tab));
-  };
-
-  const handleSelectPokemon = async (id: number) => {
-    try {
-      const detail = await fetchPokemonDetail(id);
-      runViewTransition(() => {
-        setSelectedPokemonDetail(detail);
-        setSelectedPokemonId(id);
-      });
-    } catch {
-      runViewTransition(() => {
-        setSelectedPokemonDetail(null);
-        setSelectedPokemonId(id);
-      });
-    }
-  };
-
-  const handleClosePokemon = () => {
-    runViewTransition(() => {
-      setSelectedPokemonId(null);
-      setSelectedPokemonDetail(null);
-    });
-  };
-
-  const handleConsent = (cookieChoice: ConsentChoice) => {
-    const nextConsent = {
-      acceptedTerms: true as const,
-      termsVersion: LEGAL_DOCUMENT_VERSION,
-      acceptedAt: new Date().toISOString(),
-      cookieChoice,
-      optionalAnalytics: cookieChoice === "all",
-      optionalMarketing: false as const,
-    };
-    savePrivacyConsent(nextConsent);
-    setPrivacyConsent(nextConsent);
-  };
-
-  const handleRevokeConsent = () => {
-    clearPrivacyConsent();
-    setPrivacyConsent(null);
-  };
-
-  const handleDeleteAllData = () => {
-    clearAllLocalData();
-    window.location.reload();
   };
 
   const tabTitles: Record<BottomTab, string> = {
@@ -206,11 +151,8 @@ export function App() {
 
         {activeTab === "settings" && (
           <SettingsView
-            settings={settings}
             favoritesCount={favorites.length}
             privacyConsent={privacyConsent}
-            onChangeTheme={setTheme}
-            onToggleShinyDefault={setShowShinyByDefault}
             onClearFavorites={clearFavorites}
             onOpenLegal={setLegalDocument}
             onRevokeConsent={handleRevokeConsent}
@@ -228,7 +170,6 @@ export function App() {
 
       <PokemonDetailModal
         pokemonId={selectedPokemonId}
-        initialDetail={selectedPokemonDetail}
         defaultShiny={settings.showShinyByDefault}
         isFavorite={isFavorite}
         onToggleFavorite={toggleFavorite}

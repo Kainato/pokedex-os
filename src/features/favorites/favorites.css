@@ -1,0 +1,13 @@
+/* Favorites View */
+.favorites-view {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.favorites-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
