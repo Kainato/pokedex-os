@@ -10,7 +10,6 @@ interface FavoritesViewProps {
   favorites: FavoritePokemon[];
   showShiny?: boolean;
   isFavorite: (id: number) => boolean;
-  selectedPokemonId?: number | null;
   onToggleFavorite: (pokemon: PokemonSummary) => void;
   onSelectPokemon: (id: number) => void;
   onExplorePokedex: () => void;
@@ -20,7 +19,6 @@ export function FavoritesView({
   favorites,
   showShiny = false,
   isFavorite,
-  selectedPokemonId,
   onToggleFavorite,
   onSelectPokemon,
   onExplorePokedex,

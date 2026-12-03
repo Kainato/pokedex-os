@@ -13,7 +13,6 @@ interface PokemonGridProps {
   error: string | null;
   showShiny?: boolean;
   isFavorite: (id: number) => boolean;
-  selectedPokemonId?: number | null;
   onToggleFavorite: (pokemon: PokemonSummary) => void;
   onSelectPokemon: (id: number) => void;
   onLoadMore: () => void;
@@ -29,7 +28,6 @@ export function PokemonGrid({
   error,
   showShiny = false,
   isFavorite,
-  selectedPokemonId,
   onToggleFavorite,
   onSelectPokemon,
   onLoadMore,
