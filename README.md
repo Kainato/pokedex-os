@@ -25,6 +25,7 @@ Pokédex web responsiva em português para explorar os 1.025 Pokémon da Pokéde
 - [React 19](https://react.dev/)
 - [TypeScript](https://www.typescriptlang.org/)
 - [Vite 6](https://vite.dev/)
+- [TanStack Query](https://tanstack.com/query)
 - [Lucide React](https://lucide.dev/)
 - [PokéAPI v2](https://pokeapi.co/docs/v2)
 
@@ -77,15 +78,27 @@ npm run preview
 
 ```text
 src/
-├── components/  # Interface, cards, modais, configurações e consentimento
-├── hooks/       # Hooks de dados, favoritos, tema e rolagem infinita
-├── services/    # PokéAPI, cache, armazenamento, exportação e privacidade
-├── types/       # Tipos TypeScript do domínio e das configurações
-├── utils/       # Formatadores, cores e utilidades
-├── App.tsx      # Composição principal da aplicação
-├── main.tsx     # Ponto de entrada do React
-└── styles.css   # Estilos globais e layout responsivo
+├── App.tsx              # Composição principal da aplicação
+├── main.tsx             # Ponto de entrada do React
+├── features/            # Funcionalidades organizadas por domínio
+│   ├── pokedex/         # Lista, busca, filtros, cards e rolagem infinita
+│   ├── pokemon/         # Detalhes, estatísticas, evoluções e golpes
+│   ├── favorites/       # Favoritos e visualização da lista salva
+│   ├── privacy/         # Consentimento, Política de Privacidade e Termos
+│   └── settings/        # Configurações, tema e contexto de preferências
+├── services/            # Dados e infraestrutura
+│   ├── pokeapi/         # Cliente, DTOs, mapeadores e consultas à PokéAPI
+│   ├── cache.ts         # Cache local com expiração de 7 dias
+│   ├── storage.ts       # Acesso ao localStorage
+│   ├── privacy.ts       # Consentimento e exclusão de dados
+│   └── imageExport.ts   # Exportação de cards e posters em PNG
+├── shared/              # Componentes e hooks reutilizados entre features
+├── styles/              # Estilos base, layout e compartilhados
+├── types/               # Tipos TypeScript do domínio e das configurações
+└── utils/               # Formatadores, cores de tipo e transições de view
 ```
+
+Cada feature agrupa seus próprios `components/`, `hooks/` e estilos. Código compartilhado entre features fica em `shared/` e a camada de dados fica isolada em `services/`.
 
 ## Dados e privacidade
 
