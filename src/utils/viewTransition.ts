@@ -31,7 +31,12 @@ export function runViewTransition(
     flushSync(update);
   });
 
-  transition.finished.finally(() => {
-    delete root.dataset.vtInstantRoot;
-  });
+void transition.finished.then(
+    () => {
+      delete root.dataset.vtInstantRoot;
+    },
+    () => {
+      delete root.dataset.vtInstantRoot;
+    },
+  );
 }
