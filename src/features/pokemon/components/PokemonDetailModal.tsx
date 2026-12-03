@@ -45,7 +45,7 @@ export function PokemonDetailModal({
 }: PokemonDetailModalProps) {
   const {
     detail,
-    isLoading,
+    summary,
     error,
     retry,
     loadedMoves,
@@ -81,11 +81,13 @@ export function PokemonDetailModal({
 
   if (pokemonId === null) return null;
 
-  const primaryColor = detail
-    ? getTypeStyle(detail.types[0] ?? "normal").color
+  // Summary comes from the grid cache, so the hero renders before the full detail arrives.
+  const header = detail ?? summary;
+  const primaryColor = header
+    ? getTypeStyle(header.types[0] ?? "normal").color
     : "#dc2626";
-  const secondaryColor = detail
-    ? getTypeStyle(detail.types[1] ?? detail.types[0] ?? "normal").color
+  const secondaryColor = header
+    ? getTypeStyle(header.types[1] ?? header.types[0] ?? "normal").color
     : "#ef4444";
 
   const handleExportCard = async () => {
@@ -127,8 +129,8 @@ export function PokemonDetailModal({
       role="dialog"
       aria-modal="true"
       aria-label={
-        detail
-          ? `Detalhes de ${formatPokemonName(detail.name)}`
+        header
+          ? `Detalhes de ${formatPokemonName(header.name)}`
           : "Detalhes do Pokémon"
       }
     >
@@ -142,7 +144,7 @@ export function PokemonDetailModal({
           <X size={20} />
         </button>
 
-        {isLoading && (
+        {!header && !error && (
           <div className="detail-skeleton" aria-busy="true">
             <div className="skeleton-box detail-skeleton__hero" />
             <div className="detail-skeleton__body">
@@ -153,13 +155,13 @@ export function PokemonDetailModal({
           </div>
         )}
 
-        {!isLoading && error && (
+        {!header && error && (
           <div className="detail-error-wrap">
             <ErrorState message={error} onRetry={retry} />
           </div>
         )}
 
-        {!isLoading && !error && detail && (
+        {header && (
           <>
             <header
               className="detail-hero"
@@ -170,7 +172,7 @@ export function PokemonDetailModal({
               <div className="detail-hero__meta">
                 <div className="detail-hero__top-row">
                   <span className="detail-hero__number">
-                    {formatPokemonNumber(detail.id)}
+                    {formatPokemonNumber(header.id)}
                   </span>
                   <div className="detail-hero__actions">
                     <button
@@ -184,34 +186,40 @@ export function PokemonDetailModal({
                     </button>
                     <button
                       type="button"
-                      className={`hero-icon-btn ${isFavorite(detail.id) ? "is-fav" : ""}`}
-                      onClick={() => onToggleFavorite(detail)}
+                      className={`hero-icon-btn ${isFavorite(header.id) ? "is-fav" : ""}`}
+                      onClick={() => onToggleFavorite(header)}
                       title={
-                        isFavorite(detail.id)
+                        isFavorite(header.id)
                           ? "Remover dos favoritos"
                           : "Favoritar Pokémon"
                       }
                       aria-label={
-                        isFavorite(detail.id)
+                        isFavorite(header.id)
                           ? "Remover dos favoritos"
                           : "Favoritar Pokémon"
                       }
                     >
                       <Heart
                         size={17}
-                        fill={isFavorite(detail.id) ? "currentColor" : "none"}
+                        fill={isFavorite(header.id) ? "currentColor" : "none"}
                       />
                     </button>
                   </div>
                 </div>
 
                 <h2 className="detail-hero__name">
-                  {formatPokemonName(detail.name)}
+                  {formatPokemonName(header.name)}
                 </h2>
-                <p className="detail-hero__genus">{detail.genus}</p>
+                <p className="detail-hero__genus">
+                  {detail ? (
+                    detail.genus
+                  ) : (
+                    <span className="skeleton-box hero-skeleton-text" />
+                  )}
+                </p>
 
                 <div className="detail-hero__types">
-                  {detail.types.map((t) => (
+                  {header.types.map((t) => (
                     <TypeBadge key={t} type={t} />
                   ))}
                 </div>
@@ -219,133 +227,144 @@ export function PokemonDetailModal({
 
               <div className="detail-hero__artwork-wrap">
                 <img
-                  src={isShiny ? detail.shinyArtworkUrl : detail.artworkUrl}
-                  alt={formatPokemonName(detail.name)}
+                  src={isShiny ? header.shinyArtworkUrl : header.artworkUrl}
+                  alt={formatPokemonName(header.name)}
                   className="detail-hero__artwork"
-                  style={{ viewTransitionName: `pokemon-art-${detail.id}` }}
+                  style={{ viewTransitionName: `pokemon-art-${header.id}` }}
                 />
               </div>
             </header>
 
-            <div className="detail-body">
-              <div className="export-toolbar">
-                <button
-                  type="button"
-                  className="btn btn--primary"
-                  onClick={handleExportCard}
-                  disabled={exportStatus !== "idle"}
-                >
-                  {exportStatus === "card" ? (
-                    <Loader2 size={16} className="spin" />
-                  ) : (
-                    <ImageDown size={16} />
+            {detail ? (
+              <div className="detail-body">
+                <div className="export-toolbar">
+                  <button
+                    type="button"
+                    className="btn btn--primary"
+                    onClick={handleExportCard}
+                    disabled={exportStatus !== "idle"}
+                  >
+                    {exportStatus === "card" ? (
+                      <Loader2 size={16} className="spin" />
+                    ) : (
+                      <ImageDown size={16} />
+                    )}
+                    Exportar Card PNG
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn--secondary"
+                    onClick={handleExportArt}
+                    disabled={exportStatus !== "idle"}
+                  >
+                    {exportStatus === "art" ? (
+                      <Loader2 size={16} className="spin" />
+                    ) : (
+                      <Download size={16} />
+                    )}
+                    Baixar Arte PNG
+                  </button>
+                  {exportMessage && (
+                    <span className="export-feedback">{exportMessage}</span>
                   )}
-                  Exportar Card PNG
-                </button>
-                <button
-                  type="button"
-                  className="btn btn--secondary"
-                  onClick={handleExportArt}
-                  disabled={exportStatus !== "idle"}
-                >
-                  {exportStatus === "art" ? (
-                    <Loader2 size={16} className="spin" />
-                  ) : (
-                    <Download size={16} />
-                  )}
-                  Baixar Arte PNG
-                </button>
-                {exportMessage && (
-                  <span className="export-feedback">{exportMessage}</span>
-                )}
-              </div>
-
-              <section className="detail-section">
-                <div className="detail-section__header">
-                  <h3>Descrição</h3>
-                  <span className="lang-pill">
-                    {detail.descriptionLanguage.toUpperCase()}
-                  </span>
                 </div>
-                <p className="detail-description">{detail.description}</p>
-              </section>
 
-              <section className="detail-metrics">
-                <div className="metric-box">
-                  <span className="metric-box__label">
-                    <Ruler size={14} /> Altura
-                  </span>
-                  <strong className="metric-box__value">
-                    {detail.heightMeters.toFixed(1)} m
-                  </strong>
-                </div>
-                <div className="metric-box">
-                  <span className="metric-box__label">
-                    <Weight size={14} /> Peso
-                  </span>
-                  <strong className="metric-box__value">
-                    {detail.weightKg.toFixed(1)} kg
-                  </strong>
-                </div>
-              </section>
+                <section className="detail-section">
+                  <div className="detail-section__header">
+                    <h3>Descrição</h3>
+                    <span className="lang-pill">
+                      {detail.descriptionLanguage.toUpperCase()}
+                    </span>
+                  </div>
+                  <p className="detail-description">{detail.description}</p>
+                </section>
 
-              <section className="detail-section">
-                <h3>Habilidades</h3>
-                <div className="abilities-list">
-                  {detail.abilities.map((ab) => (
-                    <div key={ab.name} className="ability-card">
-                      <div className="ability-card__head">
-                        <strong>{ab.displayName}</strong>
-                        <div className="ability-card__tags">
-                          {ab.isHidden && (
-                            <span className="hidden-tag">Oculta</span>
-                          )}
-                          {ab.language && (
-                            <span className="lang-pill">
-                              {ab.language.toUpperCase()}
-                            </span>
-                          )}
+                <section className="detail-metrics">
+                  <div className="metric-box">
+                    <span className="metric-box__label">
+                      <Ruler size={14} /> Altura
+                    </span>
+                    <strong className="metric-box__value">
+                      {detail.heightMeters.toFixed(1)} m
+                    </strong>
+                  </div>
+                  <div className="metric-box">
+                    <span className="metric-box__label">
+                      <Weight size={14} /> Peso
+                    </span>
+                    <strong className="metric-box__value">
+                      {detail.weightKg.toFixed(1)} kg
+                    </strong>
+                  </div>
+                </section>
+
+                <section className="detail-section">
+                  <h3>Habilidades</h3>
+                  <div className="abilities-list">
+                    {detail.abilities.map((ab) => (
+                      <div key={ab.name} className="ability-card">
+                        <div className="ability-card__head">
+                          <strong>{ab.displayName}</strong>
+                          <div className="ability-card__tags">
+                            {ab.isHidden && (
+                              <span className="hidden-tag">Oculta</span>
+                            )}
+                            {ab.language && (
+                              <span className="lang-pill">
+                                {ab.language.toUpperCase()}
+                              </span>
+                            )}
+                          </div>
                         </div>
+                        {ab.description && (
+                          <p className="ability-card__desc">{ab.description}</p>
+                        )}
                       </div>
-                      {ab.description && (
-                        <p className="ability-card__desc">{ab.description}</p>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </section>
+                    ))}
+                  </div>
+                </section>
 
-              <section className="detail-section">
-                <h3>Stats Base</h3>
-                <StatsBars stats={detail.stats} />
-              </section>
+                <section className="detail-section">
+                  <h3>Stats Base</h3>
+                  <StatsBars stats={detail.stats} />
+                </section>
 
-              <section className="detail-section">
-                <h3>Cadeia de Evolução</h3>
-                <EvolutionChain
-                  root={detail.evolutionChain}
-                  currentPokemonId={detail.id}
-                  onSelectPokemon={onSelectPokemon}
-                />
-              </section>
+                <section className="detail-section">
+                  <h3>Cadeia de Evolução</h3>
+                  <EvolutionChain
+                    root={detail.evolutionChain}
+                    currentPokemonId={detail.id}
+                    onSelectPokemon={onSelectPokemon}
+                  />
+                </section>
 
-              <section className="detail-section">
-                <div className="detail-section__header">
-                  <h3>Golpes (Moves)</h3>
-                  <span className="muted-text">
-                    {detail.moves.length} golpes
-                  </span>
-                </div>
-                <MovesSection
-                  moveRefs={detail.moves}
-                  loadedMoves={loadedMoves}
-                  isLoading={isMovesLoading}
-                  error={movesError}
-                  hasMore={hasMoreMoves}
-                  onLoadMore={loadMoreMoves}
-                />
-              </section>
-            </div>
+                <section className="detail-section">
+                  <div className="detail-section__header">
+                    <h3>Golpes (Moves)</h3>
+                    <span className="muted-text">
+                      {detail.moves.length} golpes
+                    </span>
+                  </div>
+                  <MovesSection
+                    moveRefs={detail.moves}
+                    loadedMoves={loadedMoves}
+                    isLoading={isMovesLoading}
+                    error={movesError}
+                    hasMore={hasMoreMoves}
+                    onLoadMore={loadMoreMoves}
+                  />
+                </section>
+              </div>
+            ) : error ? (
+              <div className="detail-error-wrap">
+                <ErrorState message={error} onRetry={retry} />
+              </div>
+            ) : (
+              <div className="detail-body" aria-busy="true">
+                <div className="skeleton-box detail-skeleton__block" />
+                <div className="skeleton-box detail-skeleton__block" />
+              </div>
+            )}
           </>
         )}
       </div>

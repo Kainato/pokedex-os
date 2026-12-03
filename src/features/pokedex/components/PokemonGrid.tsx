@@ -1,7 +1,7 @@
-import { useInfiniteScroll } from "../hooks/useInfiniteScroll";
-import type { PokemonSummary } from "../../../types/pokemon";
 import { EmptyState } from "../../../shared/components/EmptyState";
 import { ErrorState } from "../../../shared/components/ErrorState";
+import type { PokemonSummary } from "../../../types/pokemon";
+import { useInfiniteScroll } from "../hooks/useInfiniteScroll";
 import { PokemonCard } from "./PokemonCard";
 import { PokemonCardSkeleton } from "./PokemonCardSkeleton";
 
@@ -80,7 +80,7 @@ export function PokemonGrid({
             pokemon={pokemon}
             isFavorite={isFavorite(pokemon.id)}
             showShiny={showShiny}
-            hasViewTransitionName={pokemon.id !== selectedPokemonId}
+            hasViewTransitionName={false}
             onSelect={onSelectPokemon}
             onToggleFavorite={onToggleFavorite}
           />

@@ -136,22 +136,24 @@ export async function fetchPokemonDetail(id: number): Promise<PokemonDetail> {
     const enGenus = rawSpecies.genera.find((g) => g.language.name === "en");
     const genus = ptGenus?.genus ?? enGenus?.genus ?? "Pokémon";
 
-    let evolutionChain: EvolutionNode | null = null;
-    if (rawSpecies.evolution_chain?.url) {
-      const chainId = extractIdFromUrl(rawSpecies.evolution_chain.url);
-      const rawChain = await getOrFetch<RawEvolutionChainResponse>(
-        `evo-chain:${chainId}`,
-        () =>
-          fetchJson<RawEvolutionChainResponse>(rawSpecies.evolution_chain!.url),
-      );
-      evolutionChain = mapEvolutionLink(rawChain.chain);
-    }
+    const evolutionUrl = rawSpecies.evolution_chain?.url;
+    const evolutionPromise: Promise<EvolutionNode | null> = evolutionUrl
+      ? getOrFetch<RawEvolutionChainResponse>(
+          `evo-chain:${extractIdFromUrl(evolutionUrl)}`,
+          () => fetchJson<RawEvolutionChainResponse>(evolutionUrl),
+        ).then((rawChain) => mapEvolutionLink(rawChain.chain))
+      : Promise.resolve(null);
 
-    const abilities = await Promise.all(
+    const abilitiesPromise = Promise.all(
       [...rawPokemon.abilities]
         .sort((a, b) => a.slot - b.slot)
         .map((a) => fetchAbilityInfo(a.ability.name, a.is_hidden)),
     );
+
+    const [evolutionChain, abilities] = await Promise.all([
+      evolutionPromise,
+      abilitiesPromise,
+    ]);
 
     const movesMap = new Map<string, PokemonMoveRef>();
     for (const m of rawPokemon.moves) {

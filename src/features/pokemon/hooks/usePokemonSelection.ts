@@ -25,7 +25,7 @@ export function usePokemonSelection() {
     const url = new URL(window.location.href);
     url.searchParams.set(PARAM, String(id));
     window.history.pushState(MODAL_STATE, "", url);
-    runViewTransition(() => setSelectedPokemonId(id));
+    runViewTransition(() => setSelectedPokemonId(id), { animateRoot: false });
   };
 
   const handleClosePokemon = () => {
@@ -36,7 +36,7 @@ export function usePokemonSelection() {
       url.searchParams.delete(PARAM);
       window.history.replaceState(null, "", url);
     }
-    runViewTransition(() => setSelectedPokemonId(null));
+    runViewTransition(() => setSelectedPokemonId(null), { animateRoot: false });
   };
 
   return {

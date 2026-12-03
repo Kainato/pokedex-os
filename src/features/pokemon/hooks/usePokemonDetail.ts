@@ -1,17 +1,35 @@
 import { useQuery } from "@tanstack/react-query";
 import { useCallback, useEffect, useState } from "react";
-import { fetchMoveDetail, fetchPokemonDetail } from "../../../services/pokeapi";
+import {
+    fetchMoveDetail,
+    fetchPokemonDetail,
+    fetchPokemonSummary,
+} from "../../../services/pokeapi";
 import type { PokemonMoveDetail } from "../../../types/pokemon";
 
 const MOVES_BATCH = 8;
+const DETAIL_STALE_MS = 5 * 60 * 1000;
+
+export const pokemonDetailQueryOptions = (id: number) => ({
+  queryKey: ["pokemon", id] as const,
+  queryFn: () => fetchPokemonDetail(id),
+  staleTime: DETAIL_STALE_MS,
+});
 
 export function usePokemonDetail(pokemonId: number | null) {
+  // Summary is usually cached by the grid, so it resolves almost instantly.
+  const summaryQuery = useQuery({
+    queryKey: ["pokemon-summary", pokemonId],
+    queryFn: () => fetchPokemonSummary(pokemonId as number),
+    enabled: pokemonId !== null,
+    staleTime: Infinity,
+  });
   const query = useQuery({
-    queryKey: ["pokemon", pokemonId],
-    queryFn: () => fetchPokemonDetail(pokemonId as number),
+    ...pokemonDetailQueryOptions(pokemonId as number),
     enabled: pokemonId !== null,
   });
   const detail = query.data ?? null;
+  const summary = summaryQuery.data ?? null;
   const isLoading = query.isLoading;
   const error = query.error
     ? query.error instanceof Error
@@ -86,6 +104,7 @@ export function usePokemonDetail(pokemonId: number | null) {
 
   return {
     detail,
+    summary,
     isLoading,
     error,
     retry,
