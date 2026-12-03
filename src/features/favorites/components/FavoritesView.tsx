@@ -126,7 +126,6 @@ export function FavoritesView({
                 pokemon={summary}
                 isFavorite={isFavorite(fav.id)}
                 showShiny={showShiny}
-                hasViewTransitionName={false}
                 onSelect={onSelectPokemon}
                 onToggleFavorite={onToggleFavorite}
               />

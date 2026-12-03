@@ -10,6 +10,16 @@ function readPokemonParam(): number | null {
   return Number.isInteger(id) && id >= 1 && id <= 1025 ? id : null;
 }
 
+function findVisibleArtwork(id: number): HTMLElement | null {
+  const images = document.querySelectorAll<HTMLElement>(
+    `img[data-art-id="${id}"]`,
+  );
+  return (
+    Array.from(images).find((img) => img.getBoundingClientRect().width > 0) ??
+    null
+  );
+}
+
 export function usePokemonSelection() {
   const [selectedPokemonId, setSelectedPokemonId] = useState<number | null>(
     readPokemonParam,
@@ -25,7 +35,11 @@ export function usePokemonSelection() {
     const url = new URL(window.location.href);
     url.searchParams.set(PARAM, String(id));
     window.history.pushState(MODAL_STATE, "", url);
-    runViewTransition(() => setSelectedPokemonId(id), { animateRoot: false });
+    const card = findVisibleArtwork(id);
+    runViewTransition(() => setSelectedPokemonId(id), {
+      animateRoot: false,
+      morph: card ? { from: card, name: `pokemon-art-${id}` } : null,
+    });
   };
 
   const handleClosePokemon = () => {

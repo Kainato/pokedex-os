@@ -80,7 +80,6 @@ export function PokemonGrid({
             pokemon={pokemon}
             isFavorite={isFavorite(pokemon.id)}
             showShiny={showShiny}
-            hasViewTransitionName={false}
             onSelect={onSelectPokemon}
             onToggleFavorite={onToggleFavorite}
           />

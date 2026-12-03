@@ -13,7 +13,6 @@ interface PokemonCardProps {
   pokemon: PokemonSummary;
   isFavorite: boolean;
   showShiny?: boolean;
-  hasViewTransitionName?: boolean;
   onSelect: (id: number) => void;
   onToggleFavorite: (pokemon: PokemonSummary) => void;
 }
@@ -22,7 +21,6 @@ export function PokemonCard({
   pokemon,
   isFavorite,
   showShiny = false,
-  hasViewTransitionName = true,
   onSelect,
   onToggleFavorite,
 }: PokemonCardProps) {
@@ -81,11 +79,7 @@ export function PokemonCard({
           alt={formatPokemonName(pokemon.name)}
           loading="lazy"
           className="pokemon-card__image"
-          style={
-            hasViewTransitionName
-              ? { viewTransitionName: `pokemon-art-${pokemon.id}` }
-              : undefined
-          }
+          data-art-id={pokemon.id}
         />
       </div>
 
