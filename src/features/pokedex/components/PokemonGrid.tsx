@@ -119,7 +119,7 @@ export function PokemonGrid({
         ref={gridRef}
         className="pokemon-grid pokemon-grid--virtual"
         style={{
-          height: Math.max(0, virtualizer.getTotalSize() - scrollMargin),
+          height: virtualizer.getTotalSize(),
         }}
         aria-busy={isLoadingMore}
         aria-label="Lista de Pokémon"
