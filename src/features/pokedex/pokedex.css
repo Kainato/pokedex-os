@@ -120,8 +120,29 @@
   gap: 8px;
 }
 
+.pokemon-grid--virtual {
+  display: block;
+  position: relative;
+  width: 100%;
+}
+
+.pokemon-grid__row {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+
 @media (min-width: 640px) {
   .pokemon-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .pokemon-grid__row {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 12px;
   }
@@ -132,6 +153,11 @@
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 14px;
   }
+
+  .pokemon-grid__row {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 14px;
+  }
 }
 
 @media (min-width: 1200px) {
@@ -139,10 +165,19 @@
     grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 16px;
   }
+
+  .pokemon-grid__row {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 16px;
+  }
 }
 
 @media (min-width: 1520px) {
   .pokemon-grid {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+
+  .pokemon-grid__row {
     grid-template-columns: repeat(7, minmax(0, 1fr));
   }
 }

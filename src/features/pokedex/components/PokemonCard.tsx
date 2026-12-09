@@ -1,5 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { Heart } from "lucide-react";
+import { memo } from "react";
 import { TypeBadge } from "../../../shared/components/TypeBadge";
 import type { PokemonSummary } from "../../../types/pokemon";
 import {
@@ -17,7 +18,7 @@ interface PokemonCardProps {
   onToggleFavorite: (pokemon: PokemonSummary) => void;
 }
 
-export function PokemonCard({
+export const PokemonCard = memo(function PokemonCard({
   pokemon,
   isFavorite,
   showShiny = false,
@@ -78,6 +79,7 @@ export function PokemonCard({
           src={artwork}
           alt={formatPokemonName(pokemon.name)}
           loading="lazy"
+          decoding="async"
           className="pokemon-card__image"
           data-art-id={pokemon.id}
         />
@@ -97,4 +99,4 @@ export function PokemonCard({
       </div>
     </article>
   );
-}
+});

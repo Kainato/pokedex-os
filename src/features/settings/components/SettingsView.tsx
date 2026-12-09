@@ -16,6 +16,11 @@ import type { PrivacyConsent } from "../../../types/privacy";
 import type { LegalDocument } from "../../privacy/components/LegalModal";
 import { useSettings } from "../context/SettingsContext";
 
+const megabyteFormatter = new Intl.NumberFormat("pt-BR", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
 interface SettingsViewProps {
   favoritesCount: number;
   privacyConsent: PrivacyConsent | null;
@@ -130,7 +135,7 @@ export function SettingsView({
           </div>
           <div>
             <span>Espaço ocupado</span>
-            <strong>{cacheStats.sizeKb} KB</strong>
+            <strong>{megabyteFormatter.format(cacheStats.sizeMb)} MB</strong>
           </div>
           <div>
             <span>Favoritos salvos</span>

@@ -1,3 +1,5 @@
+import { useWindowVirtualizer } from "@tanstack/react-virtual";
+import { useLayoutEffect, useRef, useState } from "react";
 import { EmptyState } from "../../../shared/components/EmptyState";
 import { ErrorState } from "../../../shared/components/ErrorState";
 import type { PokemonSummary } from "../../../types/pokemon";
@@ -34,6 +36,48 @@ export function PokemonGrid({
   onRetry,
   onClearFilters,
 }: PokemonGridProps) {
+  const gridRef = useRef<HTMLDivElement>(null);
+  const [scrollMargin, setScrollMargin] = useState(0);
+  const [viewportWidth, setViewportWidth] = useState(() => window.innerWidth);
+
+  useLayoutEffect(() => {
+    const grid = gridRef.current;
+    if (!grid) return;
+
+    const nextScrollMargin = grid.getBoundingClientRect().top + window.scrollY;
+    setScrollMargin((current) =>
+      current === nextScrollMargin ? current : nextScrollMargin,
+    );
+  });
+
+  useLayoutEffect(() => {
+    const updateViewportWidth = () => setViewportWidth(window.innerWidth);
+    window.addEventListener("resize", updateViewportWidth, { passive: true });
+    return () => window.removeEventListener("resize", updateViewportWidth);
+  }, []);
+
+  const columnCount =
+    viewportWidth >= 1520
+      ? 7
+      : viewportWidth >= 1200
+        ? 6
+        : viewportWidth >= 900
+          ? 5
+          : viewportWidth >= 640
+            ? 4
+            : 3;
+  const rowGap =
+    columnCount >= 6 ? 16 : columnCount === 5 ? 14 : columnCount === 4 ? 12 : 8;
+  const rowCount =
+    Math.ceil(items.length / columnCount) + (isLoadingMore ? 1 : 0);
+  const virtualizer = useWindowVirtualizer({
+    count: rowCount,
+    estimateSize: () => (viewportWidth < 640 ? 185 : 230),
+    gap: rowGap,
+    overscan: 3,
+    scrollMargin,
+  });
+
   const sentinelRef = useInfiniteScroll({
     hasMore,
     isLoading: isInitialLoading || isLoadingMore,
@@ -71,21 +115,50 @@ export function PokemonGrid({
 
   return (
     <>
-      <div className="pokemon-grid">
-        {items.map((pokemon) => (
-          <PokemonCard
-            key={pokemon.id}
-            pokemon={pokemon}
-            isFavorite={isFavorite(pokemon.id)}
-            showShiny={showShiny}
-            onSelect={onSelectPokemon}
-            onToggleFavorite={onToggleFavorite}
-          />
-        ))}
-        {isLoadingMore &&
-          Array.from({ length: 6 }).map((_, idx) => (
-            <PokemonCardSkeleton key={`more-${idx}`} />
-          ))}
+      <div
+        ref={gridRef}
+        className="pokemon-grid pokemon-grid--virtual"
+        style={{
+          height: virtualizer.getTotalSize(),
+        }}
+        aria-busy={isLoadingMore}
+        aria-label="Lista de Pokémon"
+      >
+        {virtualizer.getVirtualItems().map((virtualRow) => {
+          const rowItems = items.slice(
+            virtualRow.index * columnCount,
+            (virtualRow.index + 1) * columnCount,
+          );
+          const isSkeletonRow =
+            isLoadingMore && virtualRow.index === rowCount - 1;
+
+          return (
+            <div
+              key={virtualRow.key}
+              ref={virtualizer.measureElement}
+              data-index={virtualRow.index}
+              className="pokemon-grid__row"
+              style={{
+                transform: `translateY(${virtualRow.start - scrollMargin}px)`,
+              }}
+            >
+              {rowItems.map((pokemon) => (
+                <PokemonCard
+                  key={pokemon.id}
+                  pokemon={pokemon}
+                  isFavorite={isFavorite(pokemon.id)}
+                  showShiny={showShiny}
+                  onSelect={onSelectPokemon}
+                  onToggleFavorite={onToggleFavorite}
+                />
+              ))}
+              {isSkeletonRow &&
+                Array.from({ length: columnCount }).map((_, idx) => (
+                  <PokemonCardSkeleton key={`more-${idx}`} />
+                ))}
+            </div>
+          );
+        })}
       </div>
 
       {error && items.length > 0 && (

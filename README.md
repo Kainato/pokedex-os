@@ -20,6 +20,10 @@ Pokédex web responsiva em português para explorar os 1.025 Pokémon da Pokéde
 - Download e exclusão dos dados armazenados localmente.
 - Interface acessível por teclado e adaptada a diferentes tamanhos de tela.
 
+## Desempenho da lista
+
+A inspeção estática identificou como causa estrutural mais provável da lentidão progressiva o crescimento sem limite dos cards no DOM: a rolagem infinita mantinha todas as páginas já carregadas montadas. A lista agora é virtualizada por linhas, preservando a rolagem infinita enquanto renderiza somente a região visível e algumas linhas próximas. Os sprites usam carregamento lazy e decodificação assíncrona, e o cache de respostas em memória é limitado a 100 entradas com política LRU. Não foi feita uma medição de heap em runtime; valide DOM Nodes e JS heap no DevTools durante uma sessão prolongada antes de considerar o critério de 15 minutos confirmado.
+
 ## Tecnologias
 
 - [React 19](https://react.dev/)
